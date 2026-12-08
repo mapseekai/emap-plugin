@@ -1,4 +1,5 @@
 import { Emap, Context } from '@mapseekai/emap';
+import emapPackage from '@mapseekai/emap/package.json';
 import type { Fiber } from 'cordis';
 import { postgisPlugin } from '../../src/index.js';
 import { postgisLayerPlugin } from '../../src/layers.js';
@@ -22,7 +23,7 @@ export async function run(options: { endpoint: string; token: string }) {
   check(document.querySelector('section[aria-label="PostGIS 查询"]'), 'SQL control is mounted');
   check(map.getRenderedLayers().length >= 3, 'emap exposes rendered vector layers');
   check(diagnostics().coloredPixels > 100, 'canvas contains rendered geometry pixels');
-  return { count: checks.length, checks, backend: 'isolated PostGIS + HTTP + Dataset Worker + real emap; delayed transport for cancellation only', emap: '0.14.2' };
+  return { count: checks.length, checks, backend: 'isolated PostGIS + HTTP + Dataset Worker + real emap; delayed transport for cancellation only', emap: emapPackage.version };
 }
 export async function dispose() {
   try {
@@ -40,11 +41,11 @@ export async function dispose() {
   } finally { await map.dispose(); }
 }
 export function diagnostics() {
-  const source = map.getSource('mixed') as import('@mapseekai/emap').TopologySource | undefined;
+  const source = map.getSource('mixed');
   let coloredPixels = 0;
   for (const canvas of document.querySelectorAll<HTMLCanvasElement>('#map canvas')) {
     if (!canvas.width || !canvas.height) continue;
-    // EMAP 0.14 uses a GPU canvas; sample through a separate 2D canvas.
+    // Sample the map canvas through a separate 2D canvas.
     const snapshot = document.createElement('canvas');
     snapshot.width = canvas.width; snapshot.height = canvas.height;
     const context = snapshot.getContext('2d')!;

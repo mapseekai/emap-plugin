@@ -1,6 +1,6 @@
 import type { Plugin } from 'cordis';
-import type { LayerSpecification, TopologySource } from '@mapseekai/emap';
-import type { SourceContract, SourceFactoryContract, LayerContract, ViewContract } from '@mapseekai/emap/services';
+import type { ITopologySource, LayerSpecification } from '@mapseekai/emap';
+import type { FactoryTopologySource, LayerContract, SourceContract, SourceFactoryContract, ViewContract } from '@mapseekai/emap/services';
 import type { PostgisContract, FeatureQueryRequest, DatasetQueryResult, RequestOptions } from './types.js';
 import { PostgisError, assertActive } from './errors.js';
 const defaultPaint = {
@@ -28,14 +28,20 @@ export interface PostgisLayersContract {
   list(): { sourceId: string; layerIds: string[] }[];
   dispose(): void;
 }
-interface Host { postgis: PostgisContract; sourceFactory: SourceFactoryContract; source: SourceContract; layers: LayerContract; view: ViewContract; }
+interface Host {
+  postgis: PostgisContract;
+  sourceFactory: SourceFactoryContract<FactoryTopologySource>;
+  source: SourceContract;
+  layers: LayerContract;
+  view: ViewContract;
+}
 declare module 'cordis' { interface Context { postgisLayers: PostgisLayersContract; } }
 export function createPostgisLayers(host: Host): PostgisLayersContract {
   const { postgis, sourceFactory, source, layers, view } = host;
   const pending = new Map<string, AbortController>();
-  const owned = new Map<string, { source: TopologySource; layers: LayerSpecification[] }>();
+  const owned = new Map<string, { source: ITopologySource; layers: LayerSpecification[] }>();
   let disposed = false;
-  function cleanup(id: string, item: { source: TopologySource; layers: LayerSpecification[] }): void {
+  function cleanup(id: string, item: { source: ITopologySource; layers: LayerSpecification[] }): void {
     for (const layer of item.layers) {
       const current = layers.getLayer(layer.id);
       // Host returns cloned specifications; compare owned, uniquely named bindings.
@@ -56,7 +62,7 @@ export function createPostgisLayers(host: Host): PostgisLayersContract {
       options.signal?.addEventListener('abort', cancel, { once: true });
       if (options.signal?.aborted) cancel();
       pending.set(id, task);
-      let staged: { source: TopologySource; layers: LayerSpecification[] } | undefined;
+      let staged: { source: ITopologySource; layers: LayerSpecification[] } | undefined;
       try {
         assertActive(task.signal);
         const result = await postgis.queryDataset(input.query, { signal: task.signal });
@@ -69,7 +75,7 @@ export function createPostgisLayers(host: Host): PostgisLayersContract {
         const topology = sourceFactory.fromDataset(id, result.dataset);
         assertActive(task.signal); staged = { source: topology, layers: [] };
         await source.addSource(id, topology, { sourceCrs: `EPSG:${result.srid}` });
-        const registered = source.getSource(id) as TopologySource | undefined;
+        const registered = source.getSource(id);
         if (!registered) throw new PostgisError("SOURCE_FAILED", "emap did not register the source");
         staged.source = registered; assertActive(task.signal);
         for (const [index, item] of staged.source.getLayers().entries()) {
