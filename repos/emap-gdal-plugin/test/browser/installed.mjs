@@ -23,8 +23,7 @@ try {
     name: 'emap-gdal-installed-check', version: '1.0.0', private: true, type: 'module',
   }));
   execFileSync(npm, ['install', '--save-exact', '--no-audit', '--no-fund',
-    '--registry=https://registry.npmjs.org', spec,
-    '@mapseekai/emap@0.14.2', 'cordis@4.0.0-rc.10'],
+    '--registry=https://registry.npmjs.org', '--legacy-peer-deps=false', spec, 'cordis@4.0.0-rc.10'],
     { cwd: workspace, stdio: 'inherit', timeout: 240000 });
   const require = createRequire(resolve(workspace, 'package.json'));
   const installed = require.resolve('@mapseekai/emap-gdal-plugin/package.json');

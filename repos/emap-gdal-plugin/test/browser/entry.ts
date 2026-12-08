@@ -2,6 +2,7 @@ import { GdalService, gdalPlugin } from '../../dist/index.js';
 import { gdalGeoTIFFPlugin } from '../../dist/geotiff.js';
 import { Emap } from '@mapseekai/emap';
 import { Context } from '@mapseekai/emap/context';
+import emapPackage from '@mapseekai/emap/package.json';
 import { rasterPlugin, geoTIFFPlugin, openGeoTIFF } from '@mapseekai/emap/geotiff';
 export async function run() {
   const checks: string[] = [];
@@ -93,6 +94,6 @@ export async function run() {
     check(active === 0 && created === terminated, 'every owned GDAL Worker released');
     check(peak === 1, 'serial task execution limits simultaneous GDAL Workers');
     return { checks, count: checks.length, createdWorkers: created, terminatedWorkers: terminated,
-      peakWorkers: peak, overviewBytes: pyramid.overviewFile.size, upstream: '2.8.2', emap: '0.14.2' };
+      peakWorkers: peak, overviewBytes: pyramid.overviewFile.size, upstream: '2.8.2', emap: emapPackage.version };
   } finally { gdal.dispose(); }
 }
