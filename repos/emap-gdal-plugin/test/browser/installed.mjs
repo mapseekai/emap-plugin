@@ -11,6 +11,9 @@ import { build } from 'esbuild';
 import { chromium } from '@playwright/test';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
+const emap = manifest.devDependencies['@mapseekai/emap'];
+const emapSpec = emap.startsWith('file:') ? resolve(root, emap.slice(5)) : `@mapseekai/emap@${emap}`;
+const cordisSpec = `cordis@${manifest.peerDependencies.cordis}`;
 const argument = process.argv[2] ?? `${manifest.name}@${manifest.version}`;
 const spec = argument.endsWith('.tgz') ? resolve(argument) : argument;
 const workspace = await mkdtemp(resolve(tmpdir(), 'emap-gdal-installed-'));
@@ -23,7 +26,7 @@ try {
     name: 'emap-gdal-installed-check', version: '1.0.0', private: true, type: 'module',
   }));
   execFileSync(npm, ['install', '--save-exact', '--no-audit', '--no-fund',
-    '--registry=https://registry.npmjs.org', '--legacy-peer-deps=false', spec, 'cordis@4.0.0-rc.10'],
+    '--registry=https://registry.npmjs.org', '--legacy-peer-deps=false', spec, emapSpec, cordisSpec],
     { cwd: workspace, stdio: 'inherit', timeout: 240000 });
   const require = createRequire(resolve(workspace, 'package.json'));
   const installed = require.resolve('@mapseekai/emap-gdal-plugin/package.json');

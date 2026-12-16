@@ -23,15 +23,15 @@ connectButton.addEventListener('click', () => {
   // 不要在这之前 await；系统外部协议唤起需要保留真实的点击手势。
   connectButton.disabled = true;
   void connector.connect().then(async session => {
-    const provider = map.ctx.plugin(postgisPlugin({
+    const provider = map.ctx.use(postgisPlugin({
       endpoint: session.endpoint,
       token: () => session.token,
     }));
     let layers: ReturnType<typeof map.ctx.plugin> | undefined;
     try {
-      await provider.await();
-      layers = map.ctx.plugin(postgisLayerPlugin());
-      await layers.await();
+      await provider;
+      layers = map.ctx.use(postgisLayerPlugin());
+      await layers;
       console.log(await map.ctx.postgis.tables(session.connectionId));
       detach = async () => {
         await layers?.dispose();

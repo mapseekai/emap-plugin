@@ -3,8 +3,9 @@ import { gdalPlugin, planOverviews } from '../../src/index.js';
 import type { PyramidResult, GdalOutput } from '../../src/index.js';
 import { gdalGeoTIFFPlugin } from '../../src/geotiff.js';
 export async function contract(ctx: Context, file: File): Promise<void> {
-  ctx.plugin(gdalPlugin({ assetPath: '/gdal/' }));
-  ctx.plugin(gdalGeoTIFFPlugin());
+  const provider = ctx.use(gdalPlugin({ assetPath: '/gdal/' }));
+  const feature = ctx.use(gdalGeoTIFFPlugin());
+  await Promise.all([provider, feature]);
   const pyramid: PyramidResult = await ctx.gdal.createPyramid(file, { levels: [2, 4] });
   const output: GdalOutput = await ctx.gdal.ogr2ogr([file], { args: ['-f', 'GeoJSON'] });
   const overview: File = pyramid.overviewFile;

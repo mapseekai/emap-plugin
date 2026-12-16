@@ -22,7 +22,7 @@
 ## 边界
 
 仅通过 `@mapseekai/emap` 的公开导出接入，禁止依赖宿主内部源码或本机绝对路径。
-原生 Cordis 固定 `4.0.0-rc.10`，必须保持 external / peer dependency。
+原生 Cordis 固定 `4.0.0-rc.15`，必须保持 external / peer dependency。
 Provider 通过 `ctx.effect` 管理服务与资源，并声明 cordis Context 类型增强。
 重计算优先使用浏览器 Worker；禁止在地图渲染线程运行 GDAL WASM。
 单元测试与实现同名 colocate；跨模块、浏览器和包验证放 `test/`。

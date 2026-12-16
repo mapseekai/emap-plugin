@@ -1,10 +1,10 @@
-import type { Plugin } from 'cordis';
+import type { Component } from 'cordis';
 export interface PluginContract { readonly ready: boolean; }
 declare module 'cordis' { interface Context { __SERVICE__: PluginContract; } }
 /** Replace the placeholder service with this plugin's typed domain API. */
-export function __SERVICE__Plugin(): Plugin.Object {
+export function __SERVICE__Plugin(): Component.Object {
   return {
-    name: 'provider.__SLUG__', provide: ['__SERVICE__'],
+    name: 'provider.__SLUG__',
     apply(ctx) {
       ctx.effect(function* () {
         const service: PluginContract = Object.freeze({ ready: true });

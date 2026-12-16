@@ -7,6 +7,12 @@ npm install
 npm run verify
 ```
 
-接入：`map.ctx.plugin(__SERVICE__Plugin())`，服务为 `map.ctx.__SERVICE__`。
-Cordis 固定 4.0.0-rc.10，不打包到插件。资源释放必须通过 ctx.effect 绑定。
+在宿主地图接入后，可通过 `map.ctx.__SERVICE__` 读取服务。
+
+```ts
+const fiber = map.ctx.use(__SERVICE__Plugin());
+await fiber;
+```
+
+Cordis `4.0.0-rc.15` 由宿主提供，资源释放由 `ctx.effect` 管理。
 不要在插件目录创建独立 Git 仓库；提交从项目根目录统一完成，npm 发布仍从本插件目录单独执行。

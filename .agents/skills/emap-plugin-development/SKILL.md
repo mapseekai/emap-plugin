@@ -19,8 +19,8 @@ Only load [integration patterns](references/patterns.md) for the kind of plugin 
   The [template](../../../templates/plugin/README.md) includes standalone development rules.
 - `@mapseekai/emap` is a peer dependency. Use only its public package exports;
   inspect the installed version's declarations, not private source/deep imports.
-- The current baseline is emap `0.16.3` and `cordis@4.0.0-rc.10`. Keep Cordis pinned
-  as a peer and external to ESM bundles; do not upgrade it as incidental cleanup.
+- Build against the published emap `0.18.0` and `cordis@4.0.0-rc.15`. Pin Cordis as a peer
+  and keep it external to ESM bundles.
 - Do not create nested Git repositories under `repos/`. Package build/runtime code must remain
   usable independently of root tooling, while development commits and pushes happen at the root.
 - Ordinary plugin work must not patch host internals or invent a replacement SDK.
@@ -32,7 +32,7 @@ emap plugins are native Cordis plugins; `map.ctx` is the Cordis `Context`.
 
 | Need | Kind |
 | --- | --- |
-| Publish a typed service | Provider (`Plugin.Object` with `provide`) |
+| Publish a typed service | Provider (`Component.Object` with `ctx.provide`) |
 | Add behavior using existing services | Feature with explicit `inject` |
 | Add vector import/export | Feature registering a `DatasetFormatPlugin` |
 | Load or process raster files | Processing Provider plus optional raster/GeoTIFF Feature |
@@ -47,14 +47,13 @@ must be installed explicitly, not merely asserted to exist through TypeScript.
 ## Minimal Provider
 
 ```typescript
-import type { Plugin } from 'cordis';
+import type { Component } from 'cordis';
 export interface CounterContract { value: number; }
 declare module 'cordis' {
   interface Context { counter: CounterContract; }
 }
-export const counterPlugin: Plugin.Object = {
+export const counterPlugin: Component.Object = {
   name: 'provider.acme.counter',
-  provide: ['counter'],
   apply(ctx) {
     ctx.effect(function* () {
       const counter: CounterContract = { value: 0 };
@@ -62,7 +61,7 @@ export const counterPlugin: Plugin.Object = {
     });
   },
 };
-export const readerPlugin: Plugin.Object = {
+export const readerPlugin: Component.Object = {
   name: 'feature.acme.reader',
   inject: ['counter'],
   apply(ctx) { console.log(ctx.counter.value); },
@@ -92,9 +91,9 @@ ctx.effect(function* () {
   sizes; distinguish output-copy budgets from actual native heap limits.
 - Honor caller cancellation and plugin unload. Check for stale results after each
   asynchronous boundary and before changing a layer. Clean up only owned resources.
-- Use `const fiber = ctx.plugin(plugin, config); await fiber.await();` when the
-  caller needs the installed service. Use `dispose()`, `restart()` and `update()`
-  on that Fiber; disposing a Provider suspends dependent consumers.
+- Save the Fiber returned by `ctx.use(plugin, config)`, then await it before using the service.
+  Retain that Fiber for `dispose()`, `restart()` or `update()`. After `restart()`,
+  await the Fiber again. Disposing a Provider suspends dependent consumers.
 - `ctx.effect` does not automatically cancel arbitrary promises or native work.
   Implement and test cancellation, termination and recovery explicitly.
 - Keep processing separate from map attachment and host persistence. A returned

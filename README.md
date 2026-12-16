@@ -27,7 +27,8 @@ npm run new:plugin -- terrain   # 在 repos/ 下创建一个新的独立 npm 包
 
 ## 验证范围与前置环境
 
-使用 Node.js `>=22.18 <25` 和 npm；干净检出后先在根目录运行 `npm ci`。
+使用 Node.js `>=22.18 <25` 和 npm。干净检出后先在根目录运行 `npm ci`。
+运行 `npm run bootstrap` 或安装新生成插件的依赖时，npm 会从 registry 下载 eMAP `0.18.0`。
 根锁文件只安装脚手架验证需要的 TypeScript 和固定版本 Cordis。
 脚手架测试在临时目录生成插件，使用根 `node_modules` 执行生成包的
 `verify`，不借用 GDAL 或任何业务插件的依赖，也不需要宿主源码。

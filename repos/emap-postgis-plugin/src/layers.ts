@@ -1,4 +1,4 @@
-import type { Plugin } from 'cordis';
+import type { Component } from 'cordis';
 import type { ITopologySource, LayerSpecification } from '@mapseekai/emap';
 import type { FactoryTopologySource, LayerContract, SourceContract, SourceFactoryContract, ViewContract } from '@mapseekai/emap/services';
 import type { PostgisContract, FeatureQueryRequest, DatasetQueryResult, RequestOptions } from './types.js';
@@ -108,9 +108,9 @@ export function createPostgisLayers(host: Host): PostgisLayersContract {
     },
   };
 }
-export function postgisLayerPlugin(): Plugin.Object {
+export function postgisLayerPlugin(): Component.Object {
   return {
-    name: 'feature.postgis.layers', provide: ['postgisLayers'],
+    name: 'feature.postgis.layers',
     inject: ['postgis', 'sourceFactory', 'source', 'layers', 'view'],
     apply(ctx) {
       ctx.effect(function* () {

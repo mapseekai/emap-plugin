@@ -1,4 +1,4 @@
-import type { Plugin } from 'cordis';
+import type { Component } from 'cordis';
 import { GdalService } from './service.js';
 import type { GdalContract } from './service.js';
 import type { GdalPluginOptions } from './types.js';
@@ -7,10 +7,9 @@ declare module 'cordis' {
   interface Context { gdal: GdalContract; }
 }
 /** Native Cordis provider; installing it does not initialize WASM. */
-export function gdalPlugin(options: GdalPluginOptions = {}): Plugin.Object {
+export function gdalPlugin(options: GdalPluginOptions = {}): Component.Object {
   return {
     name: 'provider.gdal',
-    provide: ['gdal'],
     apply(ctx) {
       ctx.effect(function* () {
         const service = new GdalService(options);
