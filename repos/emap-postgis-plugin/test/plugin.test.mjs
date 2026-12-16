@@ -4,13 +4,14 @@ import { postgisPlugin } from '../src/index.ts';
 it('native provider installs, isolates maps, restarts and disposes', async () => {
   const firstContext = new Context(); const secondContext = new Context();
   const options = { endpoint: 'https://example.com/postgis', fetch: async () => Response.json([]) };
-  const firstFiber = firstContext.plugin(postgisPlugin(options));
-  const secondFiber = secondContext.plugin(postgisPlugin(options));
-  await firstFiber.await(); await secondFiber.await();
+  const firstFiber = firstContext.use(postgisPlugin(options));
+  const secondFiber = secondContext.use(postgisPlugin(options));
+  await Promise.all([firstFiber, secondFiber]);
   const first = firstContext.postgis;
   expect(first).not.toBe(secondContext.postgis);
   expect(await first.connections()).toEqual([]);
-  await firstFiber.restart(); await firstFiber.await();
+  firstFiber.restart();
+  await firstFiber;
   expect(firstContext.postgis).not.toBe(first);
   await expect(first.connections()).rejects.toMatchObject({ code: 'DISPOSED' });
   expect(await secondContext.postgis.connections()).toEqual([]);

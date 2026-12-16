@@ -3,7 +3,7 @@ import { readFile, access } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { build } from 'esbuild';
 const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
-assert.equal(pkg.peerDependencies.cordis, '4.0.0-rc.10');
+assert.equal(pkg.peerDependencies.cordis, '4.0.0-rc.15');
 for (const [key, entry] of Object.entries(pkg.exports)) {
   if (typeof entry === 'string') { await access(new URL('../' + entry, import.meta.url)); continue; }
   if (typeof entry === 'string') { await access(new URL('../' + entry, import.meta.url)); continue; }

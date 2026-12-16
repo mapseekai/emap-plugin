@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
-assert.equal(manifest.peerDependencies.cordis, '4.0.0-rc.10');
+assert.equal(manifest.peerDependencies.cordis, '4.0.0-rc.15');
 assert.equal(manifest.dependencies['@mapseekai/gdal3.js'], '2.8.2');
 for (const [key, value] of Object.entries(manifest.exports)) {
   assert(key.startsWith('.'), `Invalid package export: ${key}`);

@@ -1,29 +1,17 @@
 # @mapseekai/emap-gdal-plugin
 
 为 emap 提供浏览器端 GDAL API 的原生 Cordis 插件。首版重点支持外部影像金字塔 `.ovr`。
-固定使用 `@mapseekai/gdal3.js@2.8.2` 和 `cordis@4.0.0-rc.10`。
+`0.5.0` 使用 `@mapseekai/gdal3.js@2.8.2`、`@mapseekai/emap@^0.18.0` 和 `cordis@4.0.0-rc.15`。
 
-## 在线安装
-
-在实际调用 `Emap.create()` 的宿主应用中安装，不需要克隆本管理仓库或本地 tgz：
+## 安装
 
 ```sh
-npm install @mapseekai/emap-gdal-plugin@0.3.0
+npm install @mapseekai/emap@0.18.0 cordis@4.0.0-rc.15 @mapseekai/emap-gdal-plugin@0.5.0
 ```
 
-为已发布的插件 `0.3.0` 安装匹配的宿主依赖：
-
-```sh
-npm install @mapseekai/emap@0.16.3 cordis@4.0.0-rc.10 @mapseekai/emap-gdal-plugin@0.3.0
-```
-
-已有宿主请保持兼容的 emap/Cordis 版本，不因安装插件升级其他依赖。
-GDAL 依赖由本包自动安装；宿主无需直接初始化 `@mapseekai/gdal3.js`。
-这是 npm 包分发，不是托管 GDAL 计算服务；用户文件仍在浏览器 Worker 中处理。
+GDAL 依赖随插件安装，影像计算在浏览器 Worker 中运行。
 
 ## 本地开发
-
-此版本要求宿主使用 `@mapseekai/emap@^0.16.1`。
 
 ```sh
 npm ci
@@ -38,7 +26,7 @@ npm pack            # 仅生成本地安装包，不发布
 
 ## 宿主接入与资源部署
 
-在线安装已包含构建产物，宿主不需要构建插件。安装后从宿主根目录运行：
+安装包包含构建产物。安装后从宿主根目录运行以下命令。
 
 ```sh
 npx emap-gdal-copy-assets public/emap-gdal
@@ -59,14 +47,14 @@ node --input-type=module -e "import { mkdirSync, copyFileSync } from 'node:fs'; 
 import { gdalPlugin } from '@mapseekai/emap-gdal-plugin';
 
 // map 是通过 Emap.create() 创建的现有地图；也可放入其 plugins 数组。
-const fiber = map.ctx.plugin(gdalPlugin({
+const fiber = map.ctx.use(gdalPlugin({
   assetPath: '/emap-gdal/',
   maxPendingTasks: 8,
   maxOutputBytes: 256 * 1024 ** 2,
   timeoutMs: 300_000,
   environment: { GDAL_CACHEMAX: '64' },
 }));
-await fiber.await();
+await fiber;
 
 const controller = new AbortController();
 const result = await map.ctx.gdal.buildOverviews(file, {

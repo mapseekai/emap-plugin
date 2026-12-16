@@ -3,11 +3,11 @@
 ## 使用方
 
 ```sh
-npm install @mapseekai/emap-gdal-plugin@0.3.0
+npm install @mapseekai/emap@0.18.0 cordis@4.0.0-rc.15 @mapseekai/emap-gdal-plugin@0.5.0
 npx emap-gdal-copy-assets public/emap-gdal
 ```
 
-宿主需有兼容的 `@mapseekai/emap` 和固定的 `cordis@4.0.0-rc.10`。
+插件 `0.5.0` 使用 eMAP `0.18.0` 和 Cordis `4.0.0-rc.15`。
 具体注册、金字塔生成、GeoTIFF Worker 复制见 [README](../README.md)。
 分发方式是 npm 在线安装；JS/WASM/data 由宿主静态站点同源托管。
 不需要克隆管理仓库，不要把第三方 CDN 的跨域地址直接交给 classic Worker。
@@ -25,14 +25,13 @@ npm run verify
 npm pack --ignore-scripts
 ```
 
-先用 `node test/browser/installed.mjs ./mapseekai-emap-gdal-plugin-0.3.0.tgz`
-在临时宿主中验证安装包，再发布同一个已验证的归档。
+使用以下命令验证打包后的安装。
 
 ```sh
-npm publish ./mapseekai-emap-gdal-plugin-0.3.0.tgz --access public --tag latest --registry=https://registry.npmjs.org
-npm view @mapseekai/emap-gdal-plugin@0.3.0 version dist.integrity --json --registry=https://registry.npmjs.org
-node test/browser/installed.mjs @mapseekai/emap-gdal-plugin@0.3.0
+node test/browser/installed.mjs ./mapseekai-emap-gdal-plugin-0.5.0.tgz
 ```
+
+准备正式发布时，确认宿主依赖已在 registry 可用，再为同一版本依次执行归档安装验证、发布、registry 完整性检查和在线安装验证。
 
 `installed.mjs` 创建全新的临时宿主，从指定归档/registry 安装插件及基线 peer，
 运行实际安装的资源复制 CLI，并用浏览器执行 GDAL/emap 集成测试。

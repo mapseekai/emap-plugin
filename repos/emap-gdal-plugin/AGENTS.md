@@ -11,7 +11,7 @@
 ## 插件约束
 
 本插件使用 npm 和原生 Cordis Provider，不包装或替代 emap Runtime。
-仅使用 emap 公开包导出；Cordis 固定 `4.0.0-rc.10`，保持 peer / external。
+仅使用 emap 公开包导出；Cordis 固定 `4.0.0-rc.15`，保持 peer / external。
 GDAL Worker 协议与 `@mapseekai/gdal3.js@2.8.2` 绑定，升级必须重新检查协议及浏览器回归。
 资源通过 `ctx.effect` 归属插件；不暴露 WASM 指针，不共享上游全局单例。
 每个任务结束、取消、超时或插件卸载均终止其独立 Worker。

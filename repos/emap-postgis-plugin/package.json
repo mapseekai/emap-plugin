@@ -1,6 +1,6 @@
 {
   "name": "@mapseekai/emap-postgis-plugin",
-  "version": "0.5.0",
+  "version": "0.7.0",
   "type": "module",
   "description": "Read-only PostGIS SQL gateway and native Cordis vector layers for emap",
   "license": "MPL-2.0",
@@ -72,15 +72,15 @@
     "pgsql-parser": "18.2.8"
   },
   "peerDependencies": {
-    "@mapseekai/emap": "^0.16.1",
-    "cordis": "4.0.0-rc.10"
+    "@mapseekai/emap": "^0.18.0",
+    "cordis": "4.0.0-rc.15"
   },
   "devDependencies": {
-    "@mapseekai/emap": "0.16.3",
+    "@mapseekai/emap": "0.18.0",
     "@playwright/test": "1.62.1",
     "@types/node": "^22.0.0",
     "@types/pg-cursor": "^2.7.2",
-    "cordis": "4.0.0-rc.10",
+    "cordis": "4.0.0-rc.15",
     "esbuild": "0.25.12",
     "rollup": "4.63.3",
     "typescript": "5.9.3",

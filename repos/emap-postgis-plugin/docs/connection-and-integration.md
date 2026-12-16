@@ -43,12 +43,12 @@ import { postgisControl } from '@mapseekai/emap-postgis-plugin/control';
 import workerUrl from '@mapseekai/emap-postgis-plugin/worker?url';
 
 export async function attachPostgis(map: Emap, token: string) {
-  const provider = map.ctx.plugin(postgisPlugin({
+  const provider = map.ctx.use(postgisPlugin({
     endpoint: 'http://127.0.0.1:8787/postgis', token, conversion: { workerUrl },
   }));
-  await provider.await();
-  const feature = map.ctx.plugin(postgisLayerPlugin());
-  await feature.await();
+  await provider;
+  const feature = map.ctx.use(postgisLayerPlugin());
+  await feature;
   const control = postgisControl({
     postgis: map.ctx.postgis, layers: map.ctx.postgisLayers,
     sql: 'SELECT id, name, geom FROM public.roads ORDER BY id',

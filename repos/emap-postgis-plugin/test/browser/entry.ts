@@ -10,7 +10,8 @@ function check(value: unknown, label: string): void { if (!value) throw new Erro
 export async function run(options: { endpoint: string; token: string }) {
   map = await Emap.create({ container: 'map', preset: 'viewer', plugins: [postgisPlugin(options)] });
   await map.setCRS('EPSG:3857');
-  fiber = map.ctx.plugin(postgisLayerPlugin()); await fiber.await();
+  fiber = map.ctx.use(postgisLayerPlugin());
+  await fiber;
   check(Context.is(map.ctx), 'native Cordis context identity');
   check((await map.ctx.postgis.connections()).length === 1, 'authenticated HTTP connection discovery');
   const loaded = await map.ctx.postgisLayers.load({ sourceId: 'mixed', query: { connectionId: 'main', sql: 'SELECT id, name, geom FROM shapes', idColumn: 'id' } });
@@ -27,7 +28,8 @@ export async function run(options: { endpoint: string; token: string }) {
 }
 export async function dispose() {
   try {
-    await fiber.restart(); await fiber.await();
+    fiber.restart();
+    await fiber;
     check(!map.getSource('mixed'), 'feature restart removes its own source');
     check(map.getLayers().length === 0, 'feature restart removes its own layers');
     const stale = map.ctx.postgisLayers;

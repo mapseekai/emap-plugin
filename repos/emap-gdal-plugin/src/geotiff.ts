@@ -1,4 +1,4 @@
-import type { Plugin } from 'cordis';
+import type { Component } from 'cordis';
 import type { RasterMetadata, GeoTIFFAddOptions } from '@mapseekai/emap/geotiff';
 import type {} from './plugin.js';
 import { abortError, GdalError } from './errors.js';
@@ -14,9 +14,9 @@ export interface GdalRasterContract {
 }
 declare module 'cordis' { interface Context { gdalRaster: GdalRasterContract; } }
 /** Build a sidecar and attach it using emap's public GeoTIFF service. */
-export function gdalGeoTIFFPlugin(): Plugin.Object {
+export function gdalGeoTIFFPlugin(): Component.Object {
   return {
-    name: 'feature.gdal.geotiff', inject: ['gdal', 'geoTIFF', 'raster'], provide: ['gdalRaster'],
+    name: 'feature.gdal.geotiff', inject: ['gdal', 'geoTIFF', 'raster'],
     apply(ctx) {
       ctx.effect(function* () {
         const lifetime = new AbortController(), loading = new Set<string>();

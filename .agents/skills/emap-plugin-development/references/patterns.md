@@ -2,7 +2,7 @@
 
 Read only the section needed for the task; general ownership and repository rules
 remain in [SKILL.md](../SKILL.md). These examples target the project's installed
-emap `0.16.3` baseline.
+emap `0.18.0` baseline.
 
 ## Public imports and services
 
